@@ -12,7 +12,7 @@ Start with the original 65-inch LT065-f3 board. Prefer Android if its TV drivers
 
 ## Boot Cheshire Virtual
 
-Both modes use Debian’s 32-bit armmp kernel on QEMU’s generic Arm board with 256 MiB of RAM and no network adapter. Start Docker Desktop and run the commands from the repository root. The first build downloads Debian packages.
+Both modes use Debian’s 32-bit armmp kernel on QEMU’s generic Arm board with 256 MiB of RAM and no network adapter. With OrbStack running, use the Docker CLI to build the guest. Run the commands from the repository root. The first build downloads Debian packages.
 
 ### TV home screen on macOS
 
