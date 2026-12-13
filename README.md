@@ -18,7 +18,7 @@ With Docker running, open a terminal in the repository and run:
 ./virtual/run.sh
 ```
 
-The first build downloads Debian packages. QEMU then boots a 32-bit ARM guest with 256 MiB of RAM and no network. At the BusyBox prompt, try `uname -a` and `cat /etc/os-release`. Type `exit` to power off. Each boot starts with a fresh filesystem.
+The first build downloads Debian packages. QEMU then boots a 32-bit ARM guest with 256 MiB of RAM and no network. At the BusyBox prompt, try `uname -a` and `cat /etc/os-release`. Type `exit` to power off. Ctrl-C stops the whole VM. Each boot starts with a fresh filesystem.
 
 The script saves the kernel and initramfs in `virtual/out/`. Edit [init](virtual/init) and rerun the script to change the guest. This uses Debian’s armmp kernel on QEMU’s generic Arm board. It tests early userspace only. The Sky kernel, TV drivers and graphical interface are outside this build.
 
