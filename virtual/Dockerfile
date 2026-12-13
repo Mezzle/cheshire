@@ -32,7 +32,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN kernel=$(ls /tmp/linux/lib/modules) && depmod -b /tmp/linux "$kernel" && \
     mkdir drivers && for module in evdev virtio_mmio virtio_input virtio_gpu; do \
         modprobe -d /tmp/linux -S "$kernel" --show-depends "$module" >> /tmp/modules || exit 1; \
-    done && awk '{print $2}' /tmp/modules | while read -r path; do \
+    done && awk '$1 == "insmod" && !seen[$2]++ {print $2}' /tmp/modules | while read -r path; do \
         cp "$path" drivers/ && basename "$path" >> drivers/order || exit 1; \
     done
 COPY --chmod=755 init /rootfs/init

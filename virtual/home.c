@@ -43,6 +43,8 @@ int main(int argc, char **argv)
     int fb = device("/dev/fb0", O_WRONLY);
     if (argc != 2) errx(1, "Usage: home KEYBOARD");
     int keys = device(argv[1], O_RDONLY);
+    if (ioctl(keys, EVIOCGRAB, 1))
+        err(1, "Grabbing keyboard");
     struct fb_var_screeninfo mode;
     struct fb_fix_screeninfo info;
     if (ioctl(fb, FBIOGET_VSCREENINFO, &mode) || ioctl(fb, FBIOGET_FSCREENINFO, &info))
