@@ -24,6 +24,8 @@ The script saves the kernel and initramfs in `virtual/out/`. Edit [init](virtual
 
 ## Research
 
+The [application platform review](docs/application-platform.md) found a Sky engineering test that gives another programme the screen on the existing OS. It assumes privileged access. See [what a Glass owner can request in Great Britain](docs/owner-rights.md) and [how to run the local Westeros input test](docs/westeros.md). We have no confirmed way to set Cheshire as Home on a retail TV.
+
 The [offline build](docs/offline-build.md) produced a 32-bit ARM kernel and a CAD2 device tree. The v13 tree still fails. See [secure boot diagnostics](docs/diagnostic.md) and [Android compatibility](docs/android-gap.md).
 
 **Boot remains unproven.** The [installation review](docs/owner-installation.md) found no supported way to load an owner-built OS on a UK retail set.
