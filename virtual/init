@@ -10,5 +10,16 @@ cd /root || echo "Cannot enter /root"
 export PS1='cheshire:\w # '
 echo "Cheshire Virtual | $(uname -smr)"
 echo 'Type exit to power off. Changes live in RAM only.'
+if [ -x /bin/home ]; then
+    while read -r driver; do
+        insmod "/drivers/$driver" || break
+    done < /drivers/order
+    for event in /sys/class/input/event*; do
+        if grep -qi keyboard "$event/device/name"; then
+            /bin/home "/dev/input/${event##*/}" &
+            break
+        fi
+    done
+fi
 setsid cttyhack sh -i
 poweroff -f
