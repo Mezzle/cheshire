@@ -47,7 +47,7 @@ The [application platform review](docs/application-platform.md) found a Sky engi
 
 The [offline build](docs/offline-build.md) produced a 32-bit ARM kernel and a CAD2 device tree. The v13 tree still fails. See [secure boot diagnostics](docs/diagnostic.md) and [Android compatibility](docs/android-gap.md).
 
-**Boot remains unproven.** The [installation review](docs/owner-installation.md) found no supported way to load an owner-built OS on a UK retail set.
+**Boot remains unproven.** The [installation review](docs/owner-installation.md) found no supported way to load an owner-built OS on a UK retail set. Sky's U-Boot source has an [unchecked `booti` path](docs/boot-recipes.md#an-unchecked-boot-path-in-sky-u-boot) worth testing on a donor board.
 
 The [owner signing review](docs/owner-signing.md) and [retail diagnostics review](docs/retail-diagnostics.md) distinguish build options from controls available on the TV. See [the bootloader and kernel evidence](docs/boot-recipes.md) and [what retail recovery does](docs/retail-boot-evidence.md).
 
