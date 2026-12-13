@@ -24,6 +24,8 @@ The script saves the kernel and initramfs in `virtual/out/`. Edit [init](virtual
 
 ## Research
 
+The [application platform review](docs/application-platform.md) found a Sky engineering test that gives another programme the screen on the existing OS. It assumes privileged access. How an owner could launch Cheshire or make it Home remains open.
+
 The [offline build](docs/offline-build.md) produced a 32-bit ARM kernel and a CAD2 device tree. The v13 tree still fails. See [secure boot diagnostics](docs/diagnostic.md) and [Android compatibility](docs/android-gap.md).
 
 **Boot remains unproven.** The [installation review](docs/owner-installation.md) found no supported way to load an owner-built OS on a UK retail set.
