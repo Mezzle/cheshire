@@ -14,13 +14,13 @@ Start with the original 65-inch LT065-f3 board. Prefer Android if its TV drivers
 
 Both modes use Debian’s 32-bit armmp kernel on QEMU’s generic Arm board with 256 MiB of RAM and no network adapter. With OrbStack running, use the Docker CLI to build the guest. Run the commands from the repository root. The first build downloads Debian packages.
 
-### TV home screen on macOS
+### TV home screen on macOS (default)
 
 Install native QEMU once for the Mac display window, then start the guest.
 
 ```sh
 brew install qemu
-./virtual/run.sh --home
+./virtual/run.sh
 ```
 
 Click the QEMU window. Use the arrow keys to move the bright outline, Enter to open a tile and Esc or Backspace to return. Try Right, Down, Enter to see the display details. Esc should leave Display focused. The terminal still runs the BusyBox shell. Type `exit` there to power off.
@@ -32,7 +32,7 @@ Docker builds the kernel image and initramfs in `virtual/out/home/`. [The guest 
 This mode runs QEMU inside Docker and needs no host QEMU installation.
 
 ```sh
-./virtual/run.sh
+./virtual/run.sh --shell
 ```
 
 At the BusyBox prompt, try `uname -a` and `cat /etc/os-release`. Type `exit` to power off. Ctrl-C stops the whole VM. Each boot starts with a fresh filesystem.

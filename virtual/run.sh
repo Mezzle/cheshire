@@ -2,9 +2,9 @@
 set -eu
 cd "$(dirname "$0")"
 case ${1:-} in
-    --home)
+    ""|--home)
         if ! command -v qemu-system-arm >/dev/null; then
-            echo "Install QEMU first (brew install qemu on macOS)." >&2
+            echo "Install QEMU first (brew install qemu on macOS) or use --shell." >&2
             exit 1
         fi
         docker build --target home --output type=local,dest=out/home .
@@ -14,8 +14,8 @@ case ${1:-} in
             -serial stdio -nic none -no-reboot \
             -kernel out/home/vmlinuz -initrd out/home/initramfs.cpio \
             -append "console=ttyAMA0 quiet panic=1 vt.global_cursor_default=0 consoleblank=0" ;;
-    "") ;;
-    *) echo "Usage: $0 [--home]" >&2; exit 2 ;;
+    --shell) ;;
+    *) echo "Usage: $0 [--shell|--home]" >&2; exit 2 ;;
 esac
 docker build -t cheshire-virtual:local .
 mkdir -p out
