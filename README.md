@@ -10,6 +10,18 @@ Start with the original 65-inch LT065-f3 board. Prefer Android if its TV drivers
 2. Install and update a media app. Play a known local file in Plex and check the server dashboard for Direct Play.
 3. Check the remote, sound and backlight across a standby cycle. Test 4K, HDR and multichannel sound separately.
 
+## Boot Cheshire Virtual
+
+With Docker running, open a terminal in the repository and run:
+
+```sh
+./virtual/run.sh
+```
+
+The first build downloads Debian packages. QEMU then boots a 32-bit ARM guest with 256 MiB of RAM and no network. At the BusyBox prompt, try `uname -a` and `cat /etc/os-release`. Type `exit` to power off. Ctrl-C stops the whole VM. Each boot starts with a fresh filesystem.
+
+The script saves the kernel and initramfs in `virtual/out/`. Edit [init](virtual/init) and rerun the script to change the guest. This uses Debian’s armmp kernel on QEMU’s generic Arm board. It tests early userspace only. The Sky kernel, TV drivers and graphical interface are outside this build.
+
 ## Research
 
 The [offline build](docs/offline-build.md) produced a 32-bit ARM kernel and a CAD2 device tree. The v13 tree still fails. See [secure boot diagnostics](docs/diagnostic.md) and [Android compatibility](docs/android-gap.md).
