@@ -12,15 +12,32 @@ Start with the original 65-inch LT065-f3 board. Prefer Android if its TV drivers
 
 ## Boot Cheshire Virtual
 
-With Docker running, open a terminal in the repository and run:
+Both modes use Debian’s 32-bit armmp kernel on QEMU’s generic Arm board with 256 MiB of RAM and no network adapter. With OrbStack running, use the Docker CLI to build the guest. Run the commands from the repository root. The first build downloads Debian packages.
+
+### TV home screen on macOS (default)
+
+Install native QEMU once for the Mac display window, then start the guest.
 
 ```sh
+brew install qemu
 ./virtual/run.sh
 ```
 
-The first build downloads Debian packages. QEMU then boots a 32-bit ARM guest with 256 MiB of RAM and no network. At the BusyBox prompt, try `uname -a` and `cat /etc/os-release`. Type `exit` to power off. Ctrl-C stops the whole VM. Each boot starts with a fresh filesystem.
+Click the QEMU window. Use the arrow keys to move the bright outline, Enter to open a tile and Esc or Backspace to return. Try Right, Down, Enter to see the display details. Esc should leave Display focused. The terminal still runs the BusyBox shell. Type `exit` there to power off.
 
-The script saves the kernel and initramfs in `virtual/out/`. Edit [init](virtual/init) and rerun the script to change the guest. This uses Debian’s armmp kernel on QEMU’s generic Arm board. It tests early userspace only. The Sky kernel, TV drivers and graphical interface are outside this build.
+Docker builds the kernel image and initramfs in `virtual/out/home/`. [The guest launcher](virtual/home.c) reads the virtual keyboard and draws [build-time artwork](virtual/artwork.py) to a fixed 1280 × 720 Linux framebuffer. The detail screens describe this configuration. HDMI and Plex are placeholders. There’s no input switching, playback or TV hardware support.
+
+### Shell only
+
+This mode runs QEMU inside Docker and needs no host QEMU installation.
+
+```sh
+./virtual/run.sh --shell
+```
+
+At the BusyBox prompt, try `uname -a` and `cat /etc/os-release`. Type `exit` to power off. Ctrl-C stops the whole VM. Each boot starts with a fresh filesystem.
+
+The script saves the kernel and initramfs in `virtual/out/`. Edit [init](virtual/init) and rerun the script to change the guest.
 
 ## Research
 
