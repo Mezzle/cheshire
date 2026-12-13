@@ -2,7 +2,7 @@
 
 **Unproven as of 13 December 2026, but there is now a route to test.** Keep the TV on stock firmware. The public kit contains a UK build recipe and evidence of integrity checks. It does not establish which images the retail board accepts. [Sky’s recovery procedure](retail-boot-evidence.md) covers interrupted updates. It gives no assurance that recovery will still work after changing a bootloader.
 
-Sky's 2021 U-Boot source signature-checks kernels loaded with `bootm` but not with `booti`. If the retail bootloader matches, an owner with access to the U-Boot prompt could boot a 64-bit kernel from USB without changing the bootloader or writing to the eMMC. See [an unchecked boot path](#an-unchecked-boot-path-in-sky-u-boot) and [issue #9](https://github.com/Mezzle/cheshire/issues/9).
+Sky's 2021 U-Boot source signature-checks kernels loaded with a plain `bootm`, but not with `booti` or with `bootm`'s step-by-step subcommands. If the retail bootloader matches, an owner with access to the U-Boot prompt could boot their own kernel from USB without changing the bootloader or writing to the eMMC. See [an unchecked boot path](#an-unchecked-boot-path-in-sky-u-boot) and [issue #9](https://github.com/Mezzle/cheshire/issues/9).
 
 ## What the build files tell us
 
@@ -30,14 +30,15 @@ Static review on 13 December 2026 of the BL33 archive (SHA-256 `fe87ed2a4aedf062
 
 ### Which boot commands check signatures
 
-- `common/cmd_bootm.c:208` calls `aml_sec_boot_check` on every `bootm`, and lines 303–311 handle the signed header when the chip reports boot verification. Sky's normal boot (`storeboot`) and every recovery path use `bootm`.
+- A plain `bootm <addr>` reaches `aml_sec_boot_check` at `common/cmd_bootm.c:208`, and lines 303–321 handle the signed header when the chip reports boot verification. Sky's normal boot (`storeboot`) and every recovery path use this form.
+- `bootm` subcommands (`bootm start`, `loados`, `prep`, `go`) return through `do_bootm_subcommand` at line 194, before line 208. The subcommand table (lines 54–68) is unconditional, and neither `do_bootm_states` nor `common/bootm.c` calls `aml_sec_boot_check`. This path probably accepts the same image formats as plain `bootm`, including 32-bit kernels. That is untested.
 - `do_booti` at `common/cmd_bootm.c:922` checks only the ARM64 image magic (line 853) before jumping to the kernel. It has no signature check. `board/amlogic/configs/tm2_t962x3_ab301_v1.h:680` enables `CONFIG_CMD_BOOTI`.
 - `go` and `bootz` are not built. `CMD_GO` defaults to off in `common/Kconfig:56–58` and the board header sets neither.
 - The header enables `CONFIG_CMD_FAT` and `CONFIG_CMD_USB` (lines 684 and 605), so a kernel can be read from a USB stick. `CONFIG_FAT_WRITE` is not set.
 
 ### Reaching the U-Boot prompt
 
-`booti` needs someone to type or script it. The source suggests three ways in. None is confirmed on a retail set.
+Either unchecked path needs someone to type or script it. The source suggests three ways in. Bare line numbers below refer to `board/amlogic/configs/tm2_t962x3_ab301_v1.h`. None is confirmed on a retail set.
 
 1. **Serial console.** UART index 2 at 115200 (lines 53–55), `CONFIG_BOOTDELAY 1` (line 718), and no keyed or silent autoboot setting. A value stored in the eMMC environment can override the delay.
 2. **Stored environment.** U-Boot's environment is checksummed, not signed. Writing it over eMMC in-system programming could change `storeboot` directly, or set `upgrade_step=3` so that `upgrade_check` runs `update`. That path loads `aml_autoscript` from a FAT USB stick (`recovery_from_udisk`, lines 306–311), and `common/cmd_autoscript.c` checks only the image CRC.
@@ -47,13 +48,13 @@ Static review on 13 December 2026 of the BL33 archive (SHA-256 `fe87ed2a4aedf062
 
 ### Limits
 
-- This is the source Sky published in 2021. Later retail bootloaders may remove `booti`, add a check to it or close the console. Confirm with `version` and `help booti` at the prompt, or by searching the BL33 binary in an [eMMC backup](https://github.com/Mezzle/cheshire/issues/5).
-- `booti` accepts only 64-bit ARM images. The [offline build](offline-build.md) is a 32-bit kernel and would need rebuilding for arm64.
+- This is the source Sky published in 2021. Later retail bootloaders may remove `booti`, add a check to either path or close the console. Confirm with `version`, `help booti` and `help bootm` at the prompt, or by searching the BL33 binary in an [eMMC backup](https://github.com/Mezzle/cheshire/issues/5).
+- `booti` accepts only 64-bit ARM images. The [offline build](offline-build.md) is a 32-bit kernel, so it would need the `bootm` subcommand path or an arm64 rebuild.
 - The secure-world stages (BL31, BL32) stay Sky's. DRM and anything depending on Sky's keys will likely remain unavailable.
 - Sky's update path calls `defenv_reserv` (`board/amlogic/tm2_t962x3_ab301_v1/tm2_t962x3_ab301_v1.c:622–628`), which may reset a changed environment.
 
 ## Decision for Cheshire
 
-The lowest-impact milestone would be running a temporary owner-built kernel with the original bootloader and storage intact. A `booti` boot from USB, typed at the serial console, would meet it. Test that on a donor board first. Replacing the loader is a separate question. A documented owner boot facility or a reproducible demonstration on a matching retail board would change the assessment. Record the board revision, stock build, evidence that the new kernel ran, and how the original system was restored. A recovery screen or a successful compilation alone cannot demonstrate that.
+The lowest-impact milestone would be running a temporary owner-built kernel with the original bootloader and storage intact. Booting from USB with `booti` or the `bootm` subcommands, typed at the serial console, would meet it. Test that on a donor board first. Replacing the loader is a separate question. A documented owner boot facility or a reproducible demonstration on a matching retail board would change the assessment. Record the board revision, stock build, evidence that the new kernel ran, and how the original system was restored. A recovery screen or a successful compilation alone cannot demonstrate that.
 
 Keep Android and Linux behind the same boot decision. If the retail board cannot load an owner kernel, changing OS will not resolve that constraint. Retain the replacement board as the fallback.
